@@ -131,7 +131,7 @@ Tear down: `terraform destroy` in `infra/aws`, then `infra/gcp`, then `infra/ent
 | AWS and Google Cloud budget alerts (USD 5) | Required before building anything, so they were created first in the consoles. |
 | Google Cloud project and billing link | The project must exist before any provider can be configured. |
 | Entra External ID tenant | A tenant cannot be created through Terraform; this one is a free trial tenant. |
-| Entra user flow "sign up and sign in" + linking the app | The `azuread` provider does not support External ID user flows. |
+| Entra user flow "sign up and sign in" + linking the app | The `azuread` provider does not support External ID user flows. Only used with `authority_type = "ciam"`; the deployed app signs in through `login.microsoftonline.com` (see above). |
 | GA4 property and web data stream | There is no stable Terraform provider for GA4. |
 | First `terraform apply` of every stack, run locally | It creates the OIDC roles that CI uses afterwards. `infra/entra` is always applied locally because CI has no Entra credentials. |
 
