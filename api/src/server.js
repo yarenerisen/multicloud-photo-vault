@@ -39,6 +39,8 @@ app.get("/photos", requireUser, async (req, res) => {
       return {
         id: doc.id,
         title: p.title,
+        description: p.description ?? "",
+        takenAt: p.takenAt ?? null,
         status: p.status,
         width: p.width ?? null,
         height: p.height ?? null,
@@ -48,21 +50,35 @@ app.get("/photos", requireUser, async (req, res) => {
       };
     }),
   );
-  items.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  // Newest memory first: by the chosen date, then by upload time.
+  const key = (p) => `${p.takenAt ?? (p.createdAt ?? "").slice(0, 10)}|${p.createdAt ?? ""}`;
+  items.sort((a, b) => key(b).localeCompare(key(a)));
   res.json(items);
 });
 
-// Create a photo record and return a presigned S3 PUT URL for the browser.
+// "YYYY-MM-DD" (a real calendar date) or null
+function parseDate(value) {
+  if (value == null || value === "") return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const d = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(value) ? value : undefined;
+}
+
+// Create a memory (photo + optional date and note) and return a presigned S3 PUT URL.
 app.post("/photos", requireUser, async (req, res) => {
-  const { title, contentType } = req.body || {};
+  const { title, contentType, description, takenAt } = req.body || {};
   const ext = ALLOWED_TYPES[contentType];
   if (!ext) return res.status(400).json({ error: "only JPEG and PNG are allowed" });
+  const date = parseDate(takenAt);
+  if (date === undefined) return res.status(400).json({ error: "takenAt must be YYYY-MM-DD" });
 
   const id = crypto.randomUUID();
   const key = `uploads/${req.user.id}/${id}.${ext}`;
   await photos.doc(id).set({
     owner: req.user.id,
     title: String(title || "untitled").slice(0, 100),
+    description: String(description || "").slice(0, 1000),
+    takenAt: date,
     key,
     contentType,
     status: "pending",
