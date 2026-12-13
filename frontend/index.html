@@ -3,37 +3,208 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Photo Vault</title>
+    <meta name="theme-color" content="#0b2418" />
+    <title>Anı Defteri · Photo Vault</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b2418'/%3E%3Cg fill='%23e7a3c0'%3E%3Ccircle cx='16' cy='10' r='4.5'/%3E%3Ccircle cx='22' cy='15' r='4.5'/%3E%3Ccircle cx='19.5' cy='22' r='4.5'/%3E%3Ccircle cx='12.5' cy='22' r='4.5'/%3E%3Ccircle cx='10' cy='15' r='4.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='17' r='3.2' fill='%23d4b06a'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <header>
-      <h1>📷 Photo Vault</h1>
-      <div id="account">
-        <span id="user-name"></span>
-        <button id="sign-in" hidden>Microsoft ile giriş yap</button>
-        <button id="sign-out" class="secondary" hidden>Çıkış</button>
+    <!-- Botanical motifs (original artwork), reused with <use> -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="leaf" viewBox="0 0 40 80">
+          <path d="M20 78C6 60 2 38 20 2c18 36 14 58 0 76z" />
+          <path d="M20 76V8M20 30l-8-8M20 44l-10-9M20 58l-9-8M20 30l8-8M20 44l10-9M20 58l9-8" class="vein" />
+        </symbol>
+        <symbol id="flower" viewBox="0 0 60 60">
+          <g class="petals">
+            <ellipse cx="30" cy="14" rx="9" ry="13" />
+            <ellipse cx="30" cy="14" rx="9" ry="13" transform="rotate(72 30 30)" />
+            <ellipse cx="30" cy="14" rx="9" ry="13" transform="rotate(144 30 30)" />
+            <ellipse cx="30" cy="14" rx="9" ry="13" transform="rotate(216 30 30)" />
+            <ellipse cx="30" cy="14" rx="9" ry="13" transform="rotate(288 30 30)" />
+          </g>
+          <circle cx="30" cy="30" r="6.5" class="heart" />
+          <g class="pollen"><circle cx="27" cy="28" r="1.2" /><circle cx="33" cy="29" r="1.2" /><circle cx="30" cy="33" r="1.2" /></g>
+        </symbol>
+        <symbol id="bud" viewBox="0 0 30 50">
+          <path d="M15 48C15 36 15 26 15 20" class="stem" />
+          <path d="M15 22c-8-2-11-10-6-18 2 5 6 6 6 6s4-1 6-6c5 8 2 16-6 18z" class="bud-head" />
+          <path d="M15 34c-6 0-10-4-11-9 6 0 10 3 11 9zM15 30c6 0 9-4 10-8-5 0-9 3-10 8z" class="bud-leaf" />
+        </symbol>
+        <symbol id="fern" viewBox="0 0 120 300">
+          <path d="M60 298C58 220 62 120 60 4" class="stem" />
+          <g class="frond">
+            <path d="M60 40c-14-8-26-6-34 0 12 6 24 6 34 0z" />
+            <path d="M60 40c14-8 26-6 34 0-12 6-24 6-34 0z" />
+            <path d="M60 75c-18-10-34-8-44 0 15 8 31 8 44 0z" />
+            <path d="M60 75c18-10 34-8 44 0-15 8-31 8-44 0z" />
+            <path d="M60 112c-22-12-40-10-52 0 18 10 37 10 52 0z" />
+            <path d="M60 112c22-12 40-10 52 0-18 10-37 10-52 0z" />
+            <path d="M60 150c-24-13-44-11-56 0 20 11 40 11 56 0z" />
+            <path d="M60 150c24-13 44-11 56 0-20 11-40 11-56 0z" />
+            <path d="M60 190c-22-12-40-10-52 0 18 10 37 10 52 0z" />
+            <path d="M60 190c22-12 40-10 52 0-18 10-37 10-52 0z" />
+            <path d="M60 228c-18-10-34-8-44 0 15 8 31 8 44 0z" />
+            <path d="M60 228c18-10 34-8 44 0-15 8-31 8-44 0z" />
+            <path d="M60 262c-13-7-24-6-32 0 11 6 22 6 32 0z" />
+            <path d="M60 262c13-7 24-6 32 0-11 6-22 6-32 0z" />
+          </g>
+        </symbol>
+        <symbol id="vine" viewBox="0 0 400 120">
+          <path d="M0 90C60 40 110 110 170 70S280 20 330 60 390 80 400 70" class="stem" />
+          <use href="#leaf" x="40" y="30" width="18" height="36" transform="rotate(-40 49 48)" />
+          <use href="#leaf" x="120" y="62" width="16" height="32" transform="rotate(30 128 78)" />
+          <use href="#leaf" x="210" y="24" width="18" height="36" transform="rotate(-25 219 42)" />
+          <use href="#leaf" x="300" y="40" width="16" height="32" transform="rotate(35 308 56)" />
+          <use href="#flower" x="150" y="40" width="34" height="34" />
+          <use href="#flower" x="340" y="44" width="26" height="26" />
+          <use href="#bud" x="70" y="58" width="16" height="28" />
+        </symbol>
+        <symbol id="sparkle" viewBox="0 0 20 20">
+          <path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- Decorative garden -->
+    <div class="garden" aria-hidden="true">
+      <svg class="fern fern-left"><use href="#fern" /></svg>
+      <svg class="fern fern-right"><use href="#fern" /></svg>
+      <svg class="vine vine-top"><use href="#vine" /></svg>
+      <svg class="corner-flower cf-1"><use href="#flower" /></svg>
+      <svg class="corner-flower cf-2"><use href="#flower" /></svg>
+      <svg class="corner-flower cf-3"><use href="#bud" /></svg>
+      <div class="pollen-field"></div>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-flower" aria-hidden="true"><use href="#flower" /></svg>
+        <div>
+          <span class="brand-name">Anı Defteri</span>
+          <span class="brand-sub">Photo Vault</span>
+        </div>
+      </div>
+      <div class="account">
+        <div id="user-chip" class="user-chip" hidden>
+          <span id="user-avatar" class="avatar" aria-hidden="true"></span>
+          <span id="user-name" class="user-name"></span>
+        </div>
+        <button id="sign-out" class="btn btn-ghost" hidden>Çıkış</button>
+        <button id="sign-in" class="btn btn-rose" hidden>
+          <svg class="ms-logo" viewBox="0 0 21 21" aria-hidden="true">
+            <rect x="1" y="1" width="9" height="9" fill="#f25022" /><rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+            <rect x="1" y="11" width="9" height="9" fill="#00a4ef" /><rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+          </svg>
+          Microsoft ile giriş
+        </button>
       </div>
     </header>
 
     <main>
-      <section id="signed-out" hidden>
-        <p>Fotoğraflarını saklamak için giriş yap.</p>
+      <!-- Signed out -->
+      <section id="signed-out" class="hero" hidden>
+        <svg class="hero-wreath" aria-hidden="true"><use href="#vine" /></svg>
+        <p class="eyebrow"><svg><use href="#sparkle" /></svg> Gizli bahçende saklanan anılar <svg><use href="#sparkle" /></svg></p>
+        <h1>Anı Defteri</h1>
+        <p class="lead">
+          Fotoğraflarını tarihleri ve küçük notlarıyla birlikte, sarmaşıklar arasında bir defter gibi sakla.
+          Her sayfa yalnızca sana ait.
+        </p>
+        <button id="hero-sign-in" class="btn btn-rose btn-lg">Defteri aç</button>
+        <ul class="features">
+          <li><svg><use href="#flower" /></svg>Microsoft Entra ID ile giriş</li>
+          <li><svg><use href="#leaf" /></svg>Gizli S3 kasası + AWS Lambda</li>
+          <li><svg><use href="#bud" /></svg>Cloud Run + Firestore</li>
+        </ul>
       </section>
 
-      <section id="app" hidden>
-        <form id="upload-form">
-          <input id="title" type="text" placeholder="Başlık" maxlength="100" />
-          <input id="file" type="file" accept="image/jpeg,image/png" required />
-          <button type="submit">Yükle</button>
-          <span id="status"></span>
-        </form>
-        <div id="gallery"></div>
-        <p id="empty" hidden>Henüz fotoğraf yok.</p>
+      <!-- Signed in -->
+      <section id="app" class="journal" hidden>
+        <aside class="new-memory">
+          <form id="upload-form" class="paper" novalidate>
+            <svg class="paper-flower" aria-hidden="true"><use href="#flower" /></svg>
+            <h2>Yeni bir anı</h2>
+            <p class="paper-sub">Bir fotoğraf seç, gerisi sana kalmış.</p>
+
+            <label id="dropzone" class="dropzone" for="file">
+              <input id="file" type="file" accept="image/jpeg,image/png" hidden />
+              <img id="preview" class="preview" alt="" hidden />
+              <span id="drop-hint" class="drop-hint">
+                <svg aria-hidden="true"><use href="#bud" /></svg>
+                <strong>Fotoğrafı buraya bırak</strong>
+                <em>ya da seçmek için dokun</em>
+              </span>
+            </label>
+            <p id="file-name" class="file-name"></p>
+
+            <label class="field">
+              <span>Başlık</span>
+              <input id="title" type="text" placeholder="Bahar sabahı" maxlength="100" />
+            </label>
+
+            <label class="field">
+              <span>Tarih</span>
+              <input id="taken-at" type="date" />
+              <small id="date-hint" class="hint"></small>
+            </label>
+
+            <label class="field">
+              <span>Anı notu <em>(isteğe bağlı)</em></span>
+              <textarea id="description" rows="4" maxlength="1000" placeholder="O gün neler hissettin?"></textarea>
+              <small class="hint counter"><span id="desc-count">0</span>/1000</small>
+            </label>
+
+            <div id="progress" class="progress" hidden><div id="progress-bar"></div></div>
+            <button id="upload-btn" type="submit" class="btn btn-rose btn-block" disabled>Deftere ekle</button>
+          </form>
+        </aside>
+
+        <section class="timeline-wrap">
+          <div class="timeline-head">
+            <h2>Anılarım</h2>
+            <p id="count" class="count"></p>
+          </div>
+          <div id="gallery" class="timeline"></div>
+          <div id="empty" class="empty" hidden>
+            <svg aria-hidden="true"><use href="#bud" /></svg>
+            <p>Defterin henüz boş.<br />İlk anını soldaki sayfadan ekle.</p>
+          </div>
+        </section>
       </section>
     </main>
 
-    <footer>AWS (S3, Lambda, Secrets Manager) + Google Cloud (Cloud Run, Firestore) · Microsoft Entra ID</footer>
+    <dialog id="lightbox" class="lightbox">
+      <button id="lightbox-close" class="lightbox-close" aria-label="Kapat">×</button>
+      <figure class="lightbox-page">
+        <img id="lightbox-img" alt="" />
+        <figcaption>
+          <p id="lightbox-date" class="lb-date"></p>
+          <h3 id="lightbox-title"></h3>
+          <p id="lightbox-desc" class="lb-desc"></p>
+        </figcaption>
+      </figure>
+    </dialog>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+
+    <footer>
+      <svg class="footer-vine" aria-hidden="true"><use href="#vine" /></svg>
+      <p>
+        <span>AWS · S3 · Lambda · Secrets Manager</span> ✿ <span>Google Cloud · Cloud Run · Firestore</span> ✿
+        <span>Microsoft Entra ID</span>
+      </p>
+    </footer>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
