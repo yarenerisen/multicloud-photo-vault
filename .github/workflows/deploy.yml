@@ -69,4 +69,5 @@ jobs:
           terraform apply -input=false -auto-approve
 
       - name: Summary
-        run: echo "App: $(terraform -chdir=infra/gcp output -raw api_url)" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "App: $(terraform -chdir=infra/gcp output -raw api_url)" >> "$GITHUB_STEP_SUMMARY"
