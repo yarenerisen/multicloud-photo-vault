@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.DS_Store
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+.build/
+crash.log
+*.tfvars
+!example.tfvars
+
+# Local runtime config (generated from Terraform outputs)
+frontend/public/config.json
+.env
+.env.*

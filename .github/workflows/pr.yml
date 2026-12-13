@@ -1,0 +1,101 @@
+name: PR checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write # OIDC to AWS and Google Cloud
+  pull-requests: write
+
+env:
+  TF_IN_AUTOMATION: "true"
+
+defaults:
+  run:
+    shell: bash # -eo pipefail, so a failing plan is not hidden by tee
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: API - install and syntax check
+        working-directory: api
+        run: |
+          npm ci
+          node --check src/server.js src/auth.js src/aws.js
+
+      - name: Lambda - install and syntax check
+        working-directory: functions/thumbnail
+        run: |
+          npm ci
+          node --check index.js
+
+      - name: Front end - build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Docker build (API + front end)
+        run: docker build -f api/Dockerfile -t photo-vault:pr .
+
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive infra
+
+  plan:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: hashicorp/setup-terraform@v3
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-central-1
+
+      - name: Lambda package (needed for the plan's zip hash)
+        working-directory: functions/thumbnail
+        run: npm ci --omit=dev
+
+      - name: Terraform plan - Google Cloud
+        working-directory: infra/gcp
+        env:
+          TF_VAR_ga_measurement_id: ${{ vars.GA_MEASUREMENT_ID }}
+        run: |
+          terraform init -input=false
+          terraform validate
+          terraform plan -input=false -no-color -lock=false | tee ../../plan-gcp.txt
+
+      - name: Terraform plan - AWS
+        working-directory: infra/aws
+        run: |
+          terraform init -input=false
+          terraform validate
+          terraform plan -input=false -no-color -lock=false | tee ../../plan-aws.txt
+
+      - name: Comment plan on PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const cut = (s) => s.length > 30000 ? s.slice(-30000) : s;
+            const body = ['gcp', 'aws'].map(c =>
+              `### terraform plan: ${c}\n<details><summary>show</summary>\n\n\`\`\`\n${cut(fs.readFileSync(`plan-${c}.txt`, 'utf8'))}\n\`\`\`\n</details>`
+            ).join('\n\n');
+            await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });

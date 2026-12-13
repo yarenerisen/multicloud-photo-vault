@@ -1,0 +1,72 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # OIDC to AWS and Google Cloud
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  TF_IN_AUTOMATION: "true"
+  GCP_REGION: europe-west1
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false # plain stdout for `terraform output -raw`
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-central-1
+
+      # 1) Google Cloud infrastructure (Cloud Run, Firestore, Artifact Registry)
+      - name: Terraform apply - Google Cloud
+        working-directory: infra/gcp
+        env:
+          TF_VAR_ga_measurement_id: ${{ vars.GA_MEASUREMENT_ID }}
+        run: |
+          terraform init -input=false
+          terraform apply -input=false -auto-approve
+
+      # 2) Image (API + built front end) -> Artifact Registry -> Cloud Run
+      - name: Build and deploy API
+        run: |
+          REPO=$(terraform -chdir=infra/gcp output -raw artifact_repo)
+          IMAGE="$REPO/api:${GITHUB_SHA}"
+          gcloud auth configure-docker "${GCP_REGION}-docker.pkg.dev" --quiet
+          docker build -f api/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+          gcloud run deploy photo-vault-api --image "$IMAGE" --region "$GCP_REGION" --quiet
+
+      # 3) AWS infrastructure (S3, Lambda, Secrets Manager, IAM)
+      - name: Lambda package
+        working-directory: functions/thumbnail
+        run: npm ci --omit=dev
+      - name: Terraform apply - AWS
+        working-directory: infra/aws
+        run: |
+          terraform init -input=false
+          terraform apply -input=false -auto-approve
+
+      - name: Summary
+        run: echo "App: $(terraform -chdir=infra/gcp output -raw api_url)" >> "$GITHUB_STEP_SUMMARY"

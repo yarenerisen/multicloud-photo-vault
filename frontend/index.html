@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Photo Vault</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>📷 Photo Vault</h1>
+      <div id="account">
+        <span id="user-name"></span>
+        <button id="sign-in" hidden>Microsoft ile giriş yap</button>
+        <button id="sign-out" class="secondary" hidden>Çıkış</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="signed-out" hidden>
+        <p>Fotoğraflarını saklamak için giriş yap.</p>
+      </section>
+
+      <section id="app" hidden>
+        <form id="upload-form">
+          <input id="title" type="text" placeholder="Başlık" maxlength="100" />
+          <input id="file" type="file" accept="image/jpeg,image/png" required />
+          <button type="submit">Yükle</button>
+          <span id="status"></span>
+        </form>
+        <div id="gallery"></div>
+        <p id="empty" hidden>Henüz fotoğraf yok.</p>
+      </section>
+    </main>
+
+    <footer>AWS (S3, Lambda, CloudFront) + Google Cloud (Cloud Run, Firestore) · Microsoft Entra ID</footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
