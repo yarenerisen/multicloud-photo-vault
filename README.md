@@ -6,7 +6,7 @@ with a title, a date and an optional note. The date is filled in automatically f
 Memories are shown as a timeline grouped by month. Each upload triggers a serverless function that
 creates a thumbnail.
 
-**Live demo video:** _TODO: link (YouTube unlisted / Google Drive)_
+**Demo video:** [Google Drive](https://drive.google.com/file/d/1E_c72v23WdSKpGpB_3nzGsRDH08x1wc3/view?usp=sharing)
 
 ## Architecture
 
@@ -145,13 +145,21 @@ Tear down: `terraform destroy` in `infra/aws`, then `infra/gcp`, then `infra/ent
 | Entra External ID | < 50k MAU | USD 0 |
 | **Total** | | **under USD 1** |
 
-Actual cost screenshot: _TODO_
+### Actual cost (December 2026, taken on 13 December)
+
+AWS (account 582955327545): estimated grand total **USD 0.00** (the prorated Secrets Manager fee of about USD 0.40 appears once the month is billed).
+
+![AWS Bills page showing an estimated total of USD 0.00](docs/cost-aws.png)
+
+Google Cloud (project `photo-vault-48213`): **TRY 0.00** this month; free trial credits untouched.
+
+![Google Cloud Billing report showing TRY 0.00 for December](docs/cost-gcp.png)
 
 ## Contributions
 
 | Member | Contribution |
 |---|---|
-| Yaren Erişen | _TODO_ |
+| Yaren Erişen | Solo project: application (API, front end, thumbnail Lambda), Terraform for AWS, Google Cloud and Entra ID, CI/CD workflows, documentation and the demo video. |
 
 ## What we would improve
 
