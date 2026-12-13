@@ -7,5 +7,17 @@ variable "tenant_id" {
 variable "frontend_url" {
   description = "Front-end URL = Cloud Run URL (output api_url of infra/gcp). Empty on the first apply."
   type        = string
-  default     = ""
+  default     = "https://photo-vault-api-cbm5oogusq-ew.a.run.app"
+}
+
+
+variable "authority_type" {
+  description = "workforce (login.microsoftonline.com) or ciam (ciamlogin.com sign-up/sign-in)"
+  type        = string
+  default     = "workforce"
+
+  validation {
+    condition     = contains(["workforce", "ciam"], var.authority_type)
+    error_message = "authority_type must be workforce or ciam."
+  }
 }

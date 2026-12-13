@@ -40,7 +40,13 @@ data "azuread_service_principal" "msgraph" {
 locals {
   # e.g. "photovault" from "photovault.onmicrosoft.com"
   tenant_subdomain = split(".", data.azuread_domains.initial.domains[0].domain_name)[0]
-  authority        = "https://${local.tenant_subdomain}.ciamlogin.com/"
+
+  # Tenant-specific authority. "workforce" = login.microsoftonline.com (members of the tenant sign in;
+  # no self-service sign-up). "ciam" = <tenant>.ciamlogin.com (customer sign-up/sign-in user flow).
+  # We use "workforce" because Microsoft blocked self-service sign-up from our IP addresses.
+  authority = (var.authority_type == "ciam"
+    ? "https://${local.tenant_subdomain}.ciamlogin.com/${var.tenant_id}"
+  : "https://login.microsoftonline.com/${var.tenant_id}")
 
   redirect_uris = compact([
     "http://localhost:5173/",

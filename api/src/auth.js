@@ -2,14 +2,13 @@
 // issuer, audience and expiry.
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
-const tenantId = process.env.ENTRA_TENANT_ID;
 const clientId = process.env.ENTRA_CLIENT_ID;
 const authority = (process.env.ENTRA_AUTHORITY || "").replace(/\/+$/, "");
 
 let config;
 async function oidcConfig() {
   if (!config) {
-    const url = `${authority}/${tenantId}/v2.0/.well-known/openid-configuration`;
+    const url = `${authority}/v2.0/.well-known/openid-configuration`; // authority includes the tenant id
     const res = await fetch(url);
     if (!res.ok) throw new Error(`OIDC discovery failed: ${res.status}`);
     const doc = await res.json();
